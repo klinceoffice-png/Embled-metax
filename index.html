@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klinx MetaEmbed Pro</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+:root{--bg:#0e1116;--card:#171b22;--card2:#1e232c;--line:#2a313c;--txt:#e8ecf1;--mut:#8b95a5;--acc:#ff4d4d;--acc2:#ff7a45;--ok:#2ecc71;--err:#ff5d5d;--warn:#f5b041}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:14px}
+header{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:20px;background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+header span{color:var(--mut);font-size:12px}
+main{max-width:1200px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+label{display:block;font-size:12px;color:var(--mut);margin-bottom:5px}
+input,select,textarea{width:100%;background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font-size:14px;font-family:inherit}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc)}
+textarea{resize:vertical;min-height:70px}
+.keyrow{position:relative}
+.keyrow button{position:absolute;right:4px;top:4px;background:none;border:0;color:var(--mut);cursor:pointer;padding:6px 8px;font-size:15px}
+button.btn{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#fff;border:0;border-radius:8px;padding:10px 18px;font-weight:600;cursor:pointer;font-size:14px}
+button.btn.sec{background:var(--card2);border:1px solid var(--line);color:var(--txt)}
+button.btn:disabled{opacity:.45;cursor:not-allowed}
+button.btn.sm{padding:6px 10px;font-size:12px}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:30px;text-align:center;color:var(--mut);cursor:pointer;transition:.15s}
+.drop.over{border-color:var(--acc);background:#ff4d4d12;color:var(--txt)}
+.drop b{color:var(--txt)}
+.bar{height:10px;background:var(--card2);border-radius:99px;overflow:hidden;margin:10px 0 6px}
+.bar>div{height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .25s}
+.stats{display:flex;gap:16px;flex-wrap:wrap;color:var(--mut);font-size:12px}
+.stats b{color:var(--txt)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.item{display:grid;grid-template-columns:90px 1fr;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.item img{width:90px;height:90px;object-fit:cover;border-radius:8px;background:#000}
+.item .top{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.fn{font-weight:600;word-break:break-all;font-size:13px}
+.badge{font-size:11px;padding:3px 8px;border-radius:99px;background:var(--card2);color:var(--mut)}
+.ph{width:90px;height:90px;border-radius:8px;background:var(--card2);border:1px dashed var(--line);display:flex;align-items:center;justify-content:center;color:var(--mut);font-weight:700;font-size:13px}
+.badge.nopreview,.badge.decoding{color:var(--warn)}
+.badge.processing{color:var(--warn)}.badge.done{color:var(--ok)}.badge.error{color:var(--err)}
+.cnt{font-size:11px;color:var(--mut);margin-top:3px}
+.cnt.bad{color:var(--err)}
+.hint{font-size:12px;color:var(--mut);margin-top:6px;line-height:1.5}
+.err{color:var(--err);font-size:12px;margin-top:6px}
+@media(max-width:560px){.item{grid-template-columns:1fr}.item img{width:100%;height:160px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Klinx MetaEmbed Pro</h1>
+  <span>AI Title + Keywords → embedded in JPEG / PNG / PSD / EPS · Adobe Stock · Freepik · Shutterstock · Vecteezy</span>
+</header>
+<main>
+
+<div class="card">
+  <div class="grid">
+    <div>
+      <label>AI Provider</label>
+      <select id="provider">
+        <option value="gemini">Google Gemini</option>
+        <option value="mistral">Mistral</option>
+        <option value="groq">Groq</option>
+      </select>
+    </div>
+    <div>
+      <label>API Key (saved in this browser only)</label>
+      <div class="keyrow">
+        <input id="apikey" type="password" placeholder="Paste API key" autocomplete="off">
+        <button type="button" id="eye" title="Show / hide">👁</button>
+      </div>
+    </div>
+    <div>
+      <label>Model (editable)</label>
+      <input id="model" list="modelList">
+      <datalist id="modelList"></datalist>
+    </div>
+    <div>
+      <label>Platform preset</label>
+      <select id="platform">
+        <option value="adobe">Adobe Stock</option>
+        <option value="shutterstock">Shutterstock</option>
+        <option value="freepik">Freepik</option>
+        <option value="vecteezy">Vecteezy</option>
+      </select>
+    </div>
+    <div>
+      <label>Title max characters</label>
+      <input id="titleMax" type="number" min="20" max="250">
+    </div>
+    <div>
+      <label>Keywords count</label>
+      <input id="kwCount" type="number" min="5" max="80">
+    </div>
+    <div>
+      <label>Speed: parallel requests (<span id="spdLbl">4</span>x)</label>
+      <input id="speed" type="range" min="1" max="10" value="4">
+    </div>
+    <div>
+      <label>Description</label>
+      <select id="descOn">
+        <option value="auto">Auto (on for Shutterstock)</option>
+        <option value="1">Always generate</option>
+        <option value="0">Title + Keywords only</option>
+      </select>
+    </div>
+  </div>
+  <div class="hint">
+    Gemini free keys have low rate limits (requests/minute and per day). If you see 429 errors, lower the speed or use a paid / Groq / Mistral key.
+    Failed requests retry automatically with backoff.
+  </div>
+</div>
+
+<div class="card">
+  <div class="drop" id="drop">
+    <div style="font-size:30px">🖼️</div>
+    <div><b>Drop files here</b> or click to choose — JPEG · PNG · PSD · EPS</div>
+    <div style="font-size:12px;margin-top:4px;line-height:1.6">Originals are never changed — you download new copies with metadata embedded.<br>
+    <b>EPS:</b> drop it together with a same-name JPEG/PNG preview (e.g. <code>logo.eps</code> + <code>logo.jpg</code>) — AI reads the preview, metadata goes into both.<br>
+    <b>PSD:</b> preview is read from the PSD itself (needs “Maximize Compatibility”), or drop a same-name JPEG/PNG.</div>
+    <input type="file" id="file" accept="image/*,.psd,.eps" multiple hidden>
+  </div>
+</div>
+
+<div class="card" id="ctrl" style="display:none">
+  <div class="row">
+    <button class="btn" id="startBtn">▶ Generate Metadata</button>
+    <button class="btn sec" id="stopBtn" disabled>■ Stop</button>
+    <button class="btn sec" id="retryBtn">↻ Retry failed</button>
+    <button class="btn sec" id="zipBtn">⬇ Download all (ZIP)</button>
+    <button class="btn sec" id="csvBtn">⬇ CSV</button>
+    <button class="btn sec" id="clearBtn">🗑 Clear</button>
+  </div>
+  <div class="bar"><div id="pbar"></div></div>
+  <div class="stats">
+    <span>Done <b id="sDone">0</b>/<b id="sTotal">0</b></span>
+    <span>Failed <b id="sFail">0</b></span>
+    <span>Elapsed <b id="sTime">0s</b></span>
+    <span>ETA <b id="sEta">-</b></span>
+    <span>Speed <b id="sRate">-</b></span>
+  </div>
+</div>
+
+<div id="list"></div>
+</main>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+
+/* ---------- config ---------- */
+const PLATFORMS = {
+  adobe:        {name:'Adobe Stock',  titleMax:70,  kw:45},
+  shutterstock: {name:'Shutterstock', titleMax:150, kw:50},
+  freepik:      {name:'Freepik',      titleMax:100, kw:40},
+  vecteezy:     {name:'Vecteezy',     titleMax:100, kw:40}
+};
+const PROVIDERS = {
+  gemini:  {def:'gemini-2.5-flash', list:['gemini-2.5-flash','gemini-2.5-flash-lite','gemini-2.0-flash','gemini-2.5-pro']},
+  mistral: {def:'mistral-small-latest', list:['mistral-small-latest','pixtral-large-latest','pixtral-12b-2409','mistral-medium-latest']},
+  groq:    {def:'meta-llama/llama-4-scout-17b-16e-instruct', list:['meta-llama/llama-4-scout-17b-16e-instruct','meta-llama/llama-4-maverick-17b-128e-instruct']}
+};
+
+/* ---------- settings ---------- */
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+function loadSettings(){
+  $('provider').value = ls('km_provider')||'gemini';
+  $('platform').value = ls('km_platform')||'adobe';
+  $('speed').value = ls('km_speed')||4;
+  $('spdLbl').textContent = $('speed').value;
+  $('descOn').value = ls('km_desc')||'auto';
+  applyProvider(true);
+  applyPlatform(true);
+}
+function applyProvider(initial){
+  const p=$('provider').value;
+  $('apikey').value = ls('km_key_'+p)||'';
+  $('model').value = ls('km_model_'+p)||PROVIDERS[p].def;
+  $('modelList').innerHTML = PROVIDERS[p].list.map(m=>`<option value="${m}">`).join('');
+  ls('km_provider',p);
+}
+function applyPlatform(initial){
+  const pl=$('platform').value, P=PLATFORMS[pl];
+  $('titleMax').value = (initial && ls('km_tmax_'+pl)) || P.titleMax;
+  $('kwCount').value  = (initial && ls('km_kw_'+pl))   || P.kw;
+  ls('km_platform',pl);
+}
+$('provider').onchange=()=>applyProvider();
+$('platform').onchange=()=>applyPlatform();
+$('apikey').oninput=()=>ls('km_key_'+$('provider').value,$('apikey').value.trim());
+$('model').oninput=()=>ls('km_model_'+$('provider').value,$('model').value.trim());
+$('titleMax').oninput=()=>ls('km_tmax_'+$('platform').value,$('titleMax').value);
+$('kwCount').oninput=()=>ls('km_kw_'+$('platform').value,$('kwCount').value);
+$('descOn').onchange=()=>ls('km_desc',$('descOn').value);
+$('speed').oninput=()=>{$('spdLbl').textContent=$('speed').value;ls('km_speed',$('speed').value)};
+$('eye').onclick=()=>{const i=$('apikey');i.type=i.type==='password'?'text':'password'};
+
+/* ---------- state ---------- */
+let items=[]; let running=false, stopFlag=false, startedAt=0, doneAtStart=0, wakeLock=null;
+let idc=0;
+
+/* ---------- file intake ---------- */
+const drop=$('drop'), fileIn=$('file');
+drop.onclick=()=>fileIn.click();
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};
+drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');addFiles(e.dataTransfer.files)};
+fileIn.onchange=()=>{addFiles(fileIn.files);fileIn.value=''};
+
+const extOf=n=>((n.match(/\.([^.]+)$/)||[])[1]||'').toLowerCase();
+const baseOf=n=>n.replace(/\.[^.]+$/,'');
+const uploadName=it=>(it.eps||it.raster||it.psd).name;
+async function addFiles(fl){
+  const groups=new Map();
+  for(const f of fl){
+    const e=extOf(f.name);let kind=null;
+    if(e==='psd')kind='psd';else if(e==='eps')kind='eps';else if(f.type.startsWith('image/'))kind='raster';
+    if(!kind)continue;
+    const k=baseOf(f.name).toLowerCase();
+    if(!groups.has(k))groups.set(k,{});
+    groups.get(k)[kind]=f;
+  }
+  for(const [k,g] of groups){
+    let it=items.find(x=>x.key===k);
+    if(!it){it={id:++idc,key:k,raster:null,eps:null,psd:null,file:null,url:null,status:'pending',title:'',desc:'',keywords:[],error:''};items.push(it)}
+    if(g.raster){if(it.url)URL.revokeObjectURL(it.url);it.raster=g.raster;it.url=URL.createObjectURL(g.raster)}
+    if(g.eps)it.eps=g.eps;
+    if(g.psd)it.psd=g.psd;
+    it.file=it.raster||it.psd||it.eps;
+    $('ctrl').style.display='block';
+    if(!it.raster&&it.psd&&!it.url){
+      it.status='decoding';it.error='';renderItem(it);
+      try{it.url=await psdPreview(it.psd);it.status='pending';it.error=''}
+      catch(e){it.status='nopreview';it.error='Could not read a preview from the PSD ('+e.message+'). Drop a same-name JPEG/PNG preview here.'}
+    }else if(!it.raster&&!it.url){
+      it.status='nopreview';it.error='EPS needs a same-name JPEG/PNG preview. Drop the preview file here too.';
+    }else if(it.status==='nopreview'){it.status='pending';it.error=''}
+    renderItem(it);
+  }
+  $('ctrl').style.display=items.length?'block':'none';
+  updateStats();
+}
+
+/* ---------- rendering ---------- */
+function renderItem(it){
+  let el=document.getElementById('it'+it.id);
+  const fresh=!el;
+  if(fresh){el=document.createElement('div');el.className='item';el.id='it'+it.id;$('list').appendChild(el)}
+  const focused=document.activeElement&&el.contains(document.activeElement);
+  if(!fresh&&focused&&it.status==='done')return;
+  const tmax=+$('titleMax').value||70;
+  el.innerHTML=`
+    ${it.url?`<img src="${it.url}">`:`<div class="ph">${it.eps?'EPS':'…'}</div>`}
+    <div>
+      <div class="top"><span class="fn">${esc([it.raster,it.psd,it.eps].filter(Boolean).map(f=>f.name).join(' + '))}</span>
+        <span class="row"><span class="badge ${it.status}">${({processing:'working…',nopreview:'needs preview',decoding:'reading PSD…'})[it.status]||it.status}</span>
+        <button class="btn sec sm" data-a="regen" ${it.url&&it.status!=='processing'?'':'disabled'}>↻</button>
+        <button class="btn sm" data-a="dl" ${it.status==='done'?'':'disabled'}>⬇ Download</button>
+        <button class="btn sec sm" data-a="rm">✕</button></span></div>
+      <label>Title</label>
+      <input data-f="title" value="${esc(it.title)}">
+      <div class="cnt" data-c="title">${it.title.length}/${tmax} chars</div>
+      <label style="margin-top:8px">Keywords (comma separated)</label>
+      <textarea data-f="kw">${esc(it.keywords.join(', '))}</textarea>
+      <div class="cnt" data-c="kw">${it.keywords.length} keywords</div>
+      ${it.desc||it.wantDesc?`<label style="margin-top:8px">Description</label><textarea data-f="desc" style="min-height:48px">${esc(it.desc)}</textarea>`:''}
+      ${it.error?`<div class="err">${esc(it.error)}</div>`:''}
+    </div>`;
+  el.querySelector('[data-f=title]').oninput=e=>{it.title=e.target.value;el.querySelector('[data-c=title]').textContent=it.title.length+'/'+(+$('titleMax').value||70)+' chars'};
+  el.querySelector('[data-f=kw]').oninput=e=>{it.keywords=splitKw(e.target.value);el.querySelector('[data-c=kw]').textContent=it.keywords.length+' keywords'};
+  const d=el.querySelector('[data-f=desc]'); if(d)d.oninput=e=>{it.desc=e.target.value};
+  el.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>itemAction(it,b.dataset.a));
+}
+function itemAction(it,a){
+  if(a==='rm'){items=items.filter(x=>x!==it);document.getElementById('it'+it.id)?.remove();if(it.url)URL.revokeObjectURL(it.url);updateStats();$('ctrl').style.display=items.length?'block':'none'}
+  if(a==='dl')downloadOne(it);
+  if(a==='regen'){it.status='pending';it.error='';renderItem(it);if(!running)startRun([it]);}
+}
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const splitKw=s=>[...new Set(s.split(/[,\n;]+/).map(x=>x.trim()).filter(Boolean))];
+
+function fmt(s){s=Math.round(s);const m=Math.floor(s/60);return m?m+'m '+(s%60)+'s':s+'s'}
+function updateStats(){
+  const total=items.filter(i=>i.status!=='nopreview'&&i.status!=='decoding').length, done=items.filter(i=>i.status==='done').length, fail=items.filter(i=>i.status==='error').length;
+  $('sDone').textContent=done;$('sTotal').textContent=total;$('sFail').textContent=fail;
+  $('pbar').style.width=(total?(done+fail)/total*100:0)+'%';
+  if(running){
+    const el=(Date.now()-startedAt)/1000, n=done-doneAtStart;
+    $('sTime').textContent=fmt(el);
+    if(n>0){const rate=n/el;$('sRate').textContent=(rate*60).toFixed(1)+' img/min';
+      const left=items.filter(i=>i.status==='pending'||i.status==='processing').length;$('sEta').textContent=fmt(left/rate)}
+  }
+}
+setInterval(()=>{if(running)updateStats()},1000);
+
+/* ---------- image prep for AI ---------- */
+function loadImg(url){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('Cannot decode image'));i.src=url})}
+async function toBase64Small(it){
+  const img=await loadImg(it.url);
+  const max=1024, sc=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
+  const c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.naturalWidth*sc));c.height=Math.max(1,Math.round(img.naturalHeight*sc));
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+  return c.toDataURL('image/jpeg',0.8).split(',')[1];
+}
+
+/* ---------- AI ---------- */
+function wantDesc(){const v=$('descOn').value;return v==='1'||(v==='auto'&&$('platform').value==='shutterstock')}
+function buildPrompt(){
+  const P=PLATFORMS[$('platform').value], tmax=+$('titleMax').value||70, kw=+$('kwCount').value||40, d=wantDesc();
+  return `You are a stock-photo/vector metadata expert for ${P.name}. Look at the image and write metadata.
+Rules:
+- Title: natural descriptive sentence fragment, maximum ${tmax} characters, no trailing period, no quotes, no brand names, no artist names, no "AI generated" wording.
+${d?'- Description: one clear sentence, 15-30 words, max 200 characters.\n':''}- Keywords: exactly ${kw} unique keywords/short phrases, most relevant first, lowercase, covering subject, style, colors, mood, concept, usage. No brands, trademarks, people names or irrelevant words.
+Return ONLY valid JSON: {"title":"...",${d?'"description":"...",':''}"keywords":["..."]}`;
+}
+async function callAI(b64,prompt,signal){
+  const p=$('provider').value, key=$('apikey').value.trim(), model=$('model').value.trim()||PROVIDERS[p].def;
+  if(!key)throw new Error('API key missing');
+  let url,opt,pick;
+  if(p==='gemini'){
+    url=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+    opt={method:'POST',headers:{'Content-Type':'application/json'},signal,body:JSON.stringify({
+      contents:[{parts:[{text:prompt},{inline_data:{mime_type:'image/jpeg',data:b64}}]}],
+      generationConfig:{temperature:0.4,responseMimeType:'application/json'}})};
+    pick=j=>j.candidates?.[0]?.content?.parts?.map(x=>x.text||'').join('')||'';
+  }else{
+    url=p==='mistral'?'https://api.mistral.ai/v1/chat/completions':'https://api.groq.com/openai/v1/chat/completions';
+    opt={method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},signal,body:JSON.stringify({
+      model,temperature:0.4,response_format:{type:'json_object'},
+      messages:[{role:'user',content:[{type:'text',text:prompt},{type:'image_url',image_url:{url:'data:image/jpeg;base64,'+b64}}]}]})};
+    pick=j=>j.choices?.[0]?.message?.content||'';
+  }
+  const r=await fetch(url,opt);
+  if(!r.ok){
+    let t='';try{t=(await r.text()).slice(0,300)}catch(e){}
+    const e=new Error(`HTTP ${r.status}: ${t}`);e.status=r.status;e.retryAfter=+r.headers.get('retry-after')||0;throw e;
+  }
+  return pick(await r.json());
+}
+function parseJSON(t){
+  t=t.replace(/^```(?:json)?/i,'').replace(/```$/,'').trim();
+  const a=t.indexOf('{'),b=t.lastIndexOf('}');
+  if(a<0||b<0)throw new Error('AI returned no JSON');
+  return JSON.parse(t.slice(a,b+1));
+}
+function cleanTitle(t,max){
+  t=String(t||'').replace(/["“”]/g,'').replace(/\s+/g,' ').trim().replace(/[.\s]+$/,'');
+  if(t.length>max){t=t.slice(0,max);const s=t.lastIndexOf(' ');if(s>max*0.6)t=t.slice(0,s);t=t.replace(/[,\-–:;\s]+$/,'')}
+  return t;
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function processItem(it){
+  it.status='processing';it.error='';it.wantDesc=wantDesc();renderItem(it);
+  try{
+    const b64=await toBase64Small(it), prompt=buildPrompt();
+    let lastErr;
+    for(let a=0;a<6;a++){
+      if(stopFlag)throw new Error('Stopped');
+      try{
+        const txt=await callAI(b64,prompt);
+        const j=parseJSON(txt);
+        const kwMax=+$('kwCount').value||40;
+        it.title=cleanTitle(j.title,+$('titleMax').value||70);
+        it.desc=it.wantDesc?String(j.description||'').trim().slice(0,200):'';
+        let kws=Array.isArray(j.keywords)?j.keywords:splitKw(String(j.keywords||''));
+        it.keywords=[...new Set(kws.map(k=>String(k).trim().toLowerCase()).filter(Boolean))].slice(0,kwMax);
+        if(!it.title||!it.keywords.length)throw new Error('Empty result');
+        it.status='done';it.error='';renderItem(it);return;
+      }catch(e){
+        lastErr=e;
+        const retry=e.status===429||e.status>=500||/JSON|Empty|Failed to fetch|NetworkError/i.test(e.message);
+        if(!retry||a===5)break;
+        const wait=Math.max((e.retryAfter||0)*1000,Math.min(30000,1500*Math.pow(2,a)))+Math.random()*500;
+        it.error=`Retrying (${a+1}/5)… ${e.status===429?'rate limit':e.message.slice(0,60)}`;renderItem(it);
+        await sleep(wait);
+      }
+    }
+    throw lastErr;
+  }catch(e){
+    it.status='error';it.error=e.message;renderItem(it);
+  }
+}
+
+/* ---------- runner (parallel workers) ---------- */
+async function startRun(list){
+  const queue=(list||items.filter(i=>i.status==='pending'||i.status==='error')).slice();
+  if(!queue.length)return;
+  queue.forEach(i=>{if(i.status==='error'){i.status='pending';i.error=''}});
+  running=true;stopFlag=false;startedAt=Date.now();doneAtStart=items.filter(i=>i.status==='done').length;
+  $('startBtn').disabled=true;$('stopBtn').disabled=false;
+  try{if('wakeLock' in navigator)wakeLock=await navigator.wakeLock.request('screen')}catch(e){}
+  const n=Math.min(+$('speed').value||4,queue.length);
+  let idx=0;
+  const worker=async()=>{
+    while(!stopFlag&&idx<queue.length){
+      const it=queue[idx++];
+      if(it.status!=='pending')continue;
+      await processItem(it);updateStats();
+    }
+  };
+  await Promise.all(Array.from({length:n},worker));
+  running=false;$('startBtn').disabled=false;$('stopBtn').disabled=true;
+  try{await wakeLock?.release()}catch(e){}wakeLock=null;
+  items.filter(i=>i.status==='processing').forEach(i=>{i.status='pending';renderItem(i)});
+  updateStats();
+}
+document.addEventListener('visibilitychange',async()=>{
+  if(running&&document.visibilityState==='visible'&&'wakeLock' in navigator){try{wakeLock=await navigator.wakeLock.request('screen')}catch(e){}}
+});
+$('startBtn').onclick=()=>startRun();
+$('retryBtn').onclick=()=>{if(!running)startRun(items.filter(i=>i.status==='error'))};
+$('stopBtn').onclick=()=>{stopFlag=true};
+$('clearBtn').onclick=()=>{if(running)return;items.forEach(i=>URL.revokeObjectURL(i.url));items=[];$('list').innerHTML='';$('ctrl').style.display='none';updateStats()};
+window.addEventListener('beforeunload',e=>{if(running){e.preventDefault();e.returnValue=''}});
+
+/* ---------- metadata embedding ---------- */
+const TE=new TextEncoder();
+const cat=arrs=>{let n=0;arrs.forEach(a=>n+=a.length);const o=new Uint8Array(n);let p=0;arrs.forEach(a=>{o.set(a,p);p+=a.length});return o};
+const u16=n=>new Uint8Array([(n>>8)&255,n&255]);
+const u32=n=>new Uint8Array([(n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255]);
+const xmlEsc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+function buildXMP(m){
+  const li=a=>a.map(k=>`<rdf:li>${xmlEsc(k)}</rdf:li>`).join('');
+  const x=`<?xpacket begin="\uFEFF" id="W5M0MpCehiHzreSzNTczkc9d"?>
+<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:photoshop="http://ns.adobe.com/photoshop/1.0/">
+<dc:title><rdf:Alt><rdf:li xml:lang="x-default">${xmlEsc(m.title)}</rdf:li></rdf:Alt></dc:title>
+${m.desc?`<dc:description><rdf:Alt><rdf:li xml:lang="x-default">${xmlEsc(m.desc)}</rdf:li></rdf:Alt></dc:description>`:`<dc:description><rdf:Alt><rdf:li xml:lang="x-default">${xmlEsc(m.title)}</rdf:li></rdf:Alt></dc:description>`}
+<dc:subject><rdf:Bag>${li(m.keywords)}</rdf:Bag></dc:subject>
+<photoshop:Headline>${xmlEsc(m.title)}</photoshop:Headline>
+</rdf:Description></rdf:RDF></x:xmpmeta>
+<?xpacket end="w"?>`;
+  return TE.encode(x);
+}
+function iimRec(ds,bytes){return cat([new Uint8Array([0x1C,2,ds]),u16(bytes.length),bytes])}
+function buildIPTC(m){
+  const parts=[new Uint8Array([0x1C,1,90,0,3,0x1B,0x25,0x47])]; // UTF-8
+  parts.push(iimRec(5,TE.encode(m.title)));
+  m.keywords.forEach(k=>parts.push(iimRec(25,TE.encode(k))));
+  parts.push(iimRec(120,TE.encode(m.desc||m.title)));
+  return cat(parts);
+}
+function buildApp13(m){
+  const d=buildIPTC(m);
+  const block=cat([TE.encode('8BIM'),new Uint8Array([0x04,0x04,0x00,0x00]),u32(d.length),d,d.length%2?new Uint8Array([0]):new Uint8Array(0)]);
+  const payload=cat([TE.encode('Photoshop 3.0\0'),block]);
+  return cat([new Uint8Array([0xFF,0xED]),u16(payload.length+2),payload]);
+}
+function buildApp1XMP(m){
+  const payload=cat([TE.encode('http://ns.adobe.com/xap/1.0/\0'),buildXMP(m)]);
+  return cat([new Uint8Array([0xFF,0xE1]),u16(payload.length+2),payload]);
+}
+const XMP_SIG='http://ns.adobe.com/xap/1.0/\0', PS_SIG='Photoshop 3.0\0';
+function startsWithStr(u,off,s){for(let i=0;i<s.length;i++)if(u[off+i]!==s.charCodeAt(i))return false;return true}
+
+function embedJPEG(buf,m){
+  const u=new Uint8Array(buf);
+  if(u[0]!==0xFF||u[1]!==0xD8)throw new Error('Not a JPEG');
+  const kept=[];let p=2;let insertAfter=0; // index in kept
+  while(p<u.length){
+    if(u[p]!==0xFF){break}
+    const mk=u[p+1];
+    if(mk===0xDA)break; // SOS: rest is scan data
+    if(mk===0xD8||(mk>=0xD0&&mk<=0xD7)||mk===0x01){kept.push(u.subarray(p,p+2));p+=2;continue}
+    const len=(u[p+2]<<8)|u[p+3];
+    const seg=u.subarray(p,p+2+len);
+    let drop=false;
+    if(mk===0xE1&&startsWithStr(u,p+4,XMP_SIG))drop=true;
+    if(mk===0xED&&startsWithStr(u,p+4,PS_SIG))drop=true;
+    if(!drop){kept.push(seg);if(mk===0xE0||mk===0xE1)insertAfter=kept.length}
+    p+=2+len;
+  }
+  const rest=u.subarray(p);
+  const out=[new Uint8Array([0xFF,0xD8]),...kept.slice(0,insertAfter),buildApp13(m),buildApp1XMP(m),...kept.slice(insertAfter),rest];
+  return cat(out);
+}
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+function embedPNG(buf,m){
+  const u=new Uint8Array(buf);
+  const sig=u.subarray(0,8);let p=8;const chunks=[];
+  while(p<u.length){
+    const len=(u[p]<<24|u[p+1]<<16|u[p+2]<<8|u[p+3])>>>0;
+    const type=String.fromCharCode(u[p+4],u[p+5],u[p+6],u[p+7]);
+    const whole=u.subarray(p,p+12+len);
+    let drop=false;
+    if(type==='iTXt'&&startsWithStr(u,p+8,'XML:com.adobe.xmp\0'))drop=true;
+    if(!drop)chunks.push({type,whole});
+    p+=12+len;
+  }
+  const xmp=buildXMP(m);
+  const data=cat([TE.encode('XML:com.adobe.xmp\0'),new Uint8Array([0,0,0,0]),xmp]);
+  const tp=cat([TE.encode('iTXt'),data]);
+  const chunk=cat([u32(data.length),tp,u32(crc32(tp))]);
+  const out=[sig];
+  chunks.forEach((c,i)=>{out.push(c.whole);if(i===0)out.push(chunk)}); // after IHDR
+  return cat(out);
+}
+/* ---------- PSD: preview decode + embed ---------- */
+function psdParse(buf){
+  const u=new Uint8Array(buf),dv=new DataView(buf);
+  if(u[0]!==0x38||u[1]!==0x42||u[2]!==0x50||u[3]!==0x53)throw new Error('not a PSD');
+  const ver=dv.getUint16(4),ch=dv.getUint16(12),H=dv.getUint32(14),W=dv.getUint32(18),depth=dv.getUint16(22),mode=dv.getUint16(24);
+  let p=26;const cm=dv.getUint32(p);p+=4+cm;
+  const resHead=p,resLen=dv.getUint32(p);p+=4+resLen;
+  const lmLen=ver===2?Number(dv.getBigUint64(p)):dv.getUint32(p);p+=(ver===2?8:4)+lmLen;
+  return{u,dv,ver,ch,H,W,depth,mode,resHead,resLen,imgPos:p};
+}
+function psdMerged(buf){
+  const s=psdParse(buf),{u,dv,ver,ch,H,W,depth,mode}=s;let p=s.imgPos;
+  if(depth!==8&&depth!==16)throw new Error('unsupported bit depth');
+  const need=mode===3?3:mode===1?1:mode===4?4:0;
+  if(!need||ch<need)throw new Error('unsupported color mode');
+  const comp=dv.getUint16(p);p+=2;const bps=depth/8,planes=[];
+  if(comp===0){
+    for(let c=0;c<need;c++){const pl=new Uint8Array(W*H),o=p+c*W*H*bps;for(let i=0;i<W*H;i++)pl[i]=u[o+i*bps];planes.push(pl)}
+  }else if(comp===1){
+    const cnt=ver===2?4:2,tbl=p;p+=ch*H*cnt;
+    const rowLen=i=>cnt===2?dv.getUint16(tbl+i*2):dv.getUint32(tbl+i*4);
+    let pos=p;const rowBytes=W*bps;
+    for(let c=0;c<need;c++){
+      const pl=new Uint8Array(W*H);
+      for(let y=0;y<H;y++){
+        const end=pos+rowLen(c*H+y);
+        const tmp=bps===1?pl.subarray(y*W,(y+1)*W):new Uint8Array(rowBytes);
+        let o=0;
+        while(pos<end&&o<rowBytes){
+          const n=dv.getInt8(pos++);
+          if(n>=0){const l=n+1;for(let k=0;k<l&&o<rowBytes;k++)tmp[o++]=u[pos+k];pos+=l}
+          else if(n!==-128){const l=1-n,v=u[pos++];for(let k=0;k<l&&o<rowBytes;k++)tmp[o++]=v}
+        }
+        pos=end;
+        if(bps===2)for(let i=0;i<W;i++)pl[y*W+i]=tmp[i*2];
+      }
+      planes.push(pl);
+    }
+  }else throw new Error('PSD saved without a flattened preview (turn on Maximize Compatibility)');
+  const step=Math.max(1,Math.ceil(Math.max(W,H)/1600)),w=Math.floor(W/step),h=Math.floor(H/step);
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  const ctx=c.getContext('2d'),img=ctx.createImageData(w,h),d=img.data;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const i=(y*step)*W+x*step,o=(y*w+x)*4;let r,g,b;
+    if(mode===3){r=planes[0][i];g=planes[1][i];b=planes[2][i]}
+    else if(mode===1){r=g=b=planes[0][i]}
+    else{const k=planes[3][i];r=planes[0][i]*k/255;g=planes[1][i]*k/255;b=planes[2][i]*k/255} // PSD CMYK is stored inverted
+    d[o]=r;d[o+1]=g;d[o+2]=b;d[o+3]=255;
+  }
+  ctx.putImageData(img,0,0);return c;
+}
+function psdThumb(buf){
+  const s=psdParse(buf),{u,dv}=s;let q=s.resHead+4;const end=q+s.resLen;
+  while(q+12<=end){
+    if(u[q]!==0x38||u[q+1]!==0x42)break;
+    const id=dv.getUint16(q+4);let nl=1+u[q+6];if(nl%2)nl++;
+    const sp=q+6+nl,size=dv.getUint32(sp),ds=sp+4;
+    if(id===0x040C&&dv.getUint32(ds)===1)return new Blob([u.subarray(ds+28,ds+size)],{type:'image/jpeg'});
+    q=ds+size+(size%2);
+  }
+  throw new Error('no thumbnail inside PSD');
+}
+async function psdPreview(file){
+  const buf=await file.arrayBuffer();await sleep(10);
+  try{const c=psdMerged(buf);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',0.85));return URL.createObjectURL(b)}
+  catch(e1){try{return URL.createObjectURL(psdThumb(buf))}catch(e2){throw new Error(e1.message)}}
+}
+const psRes=(id,data)=>cat([TE.encode('8BIM'),u16(id),new Uint8Array([0,0]),u32(data.length),data,data.length%2?new Uint8Array([0]):new Uint8Array(0)]);
+function embedPSD(buf,m){
+  const s=psdParse(buf),{u,dv}=s;
+  const resStart=s.resHead+4,resEnd=resStart+s.resLen;
+  const blocks=[];let q=resStart;
+  while(q+12<=resEnd){
+    if(u[q]!==0x38||u[q+1]!==0x42)break;
+    const id=dv.getUint16(q+4);let nl=1+u[q+6];if(nl%2)nl++;
+    const sp=q+6+nl,size=dv.getUint32(sp),ds=sp+4;
+    const end=Math.min(ds+size+(size%2),resEnd);
+    if(id!==0x0404&&id!==0x0424)blocks.push({id,bytes:u.subarray(q,end)});
+    q=end;
+  }
+  blocks.push({id:0x0404,bytes:psRes(0x0404,buildIPTC(m))});
+  blocks.push({id:0x0424,bytes:psRes(0x0424,buildXMP(m))});
+  blocks.sort((a,b)=>a.id-b.id);
+  const res=cat(blocks.map(b=>b.bytes));
+  return cat([u.subarray(0,s.resHead),u32(res.length),res,u.subarray(resEnd)]);
+}
+
+/* ---------- EPS embed (DSC comments + Photoshop IPTC block; best effort) ---------- */
+function bytesToStr(u){let s='';const C=0x8000;for(let i=0;i<u.length;i+=C)s+=String.fromCharCode.apply(null,u.subarray(i,i+C));return s}
+function strToBytes(s){const o=new Uint8Array(s.length);for(let i=0;i<s.length;i++)o[i]=s.charCodeAt(i);return o}
+const asciiSafe=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\x20-\x7e]/g,'').replace(/\s+/g,' ').trim();
+function toHex(u){let s='';for(let i=0;i<u.length;i++)s+=(u[i]<16?'0':'')+u[i].toString(16);return s}
+function embedEPS(buf,m){
+  const u=new Uint8Array(buf);
+  const dos=u[0]===0xC5&&u[1]===0xD0&&u[2]===0xD3&&u[3]===0xC6;
+  let psStart=0,psLen=u.length;
+  if(dos){const d=new DataView(buf);psStart=d.getUint32(4,true);psLen=d.getUint32(8,true)}
+  const s=bytesToStr(u.subarray(psStart,psStart+psLen));
+  const em=s.match(/\r\n|\n|\r/);
+  if(!em||s.slice(0,2)!=='%!')throw new Error('Unrecognised EPS file');
+  const eol=em[0],NL='(\\r\\n|\\n|\\r)';
+  const mm=/[\r\n]%%EndComments[^\r\n]*(\r\n|\n|\r)?/.exec(s);
+  const headEnd=mm?mm.index+1:s.indexOf(eol)+eol.length;
+  let head=s.slice(0,headEnd),rest=s.slice(headEnd);
+  head=head.replace(new RegExp('^%%(Title|Keywords|Subject):[^\\r\\n]*'+NL,'gm'),'');
+  rest=rest.replace(new RegExp('%BeginPhotoshop:[\\s\\S]*?%EndPhotoshop'+NL+'?','g'),'');
+  const data=psRes(0x0404,buildIPTC(m));
+  let hex='';for(let i=0;i<data.length;i+=32)hex+='% '+toHex(data.subarray(i,i+32))+eol;
+  const psBlock='%BeginPhotoshop: '+data.length+eol+hex+'%EndPhotoshop'+eol;
+  const meta='%%Title: '+asciiSafe(m.title)+eol+'%%Keywords: '+asciiSafe(m.keywords.join(', '))+eol;
+  const fl=head.match(/\r\n|\n|\r/);const fe=head.indexOf(fl[0])+fl[0].length;
+  head=head.slice(0,fe)+meta+head.slice(fe);
+  if(mm){
+    const le=rest.match(/\r\n|\n|\r/),p=rest.indexOf(le[0])+le[0].length;
+    rest=rest.slice(0,p)+psBlock+rest.slice(p);
+  }else head+=psBlock;
+  const ps=strToBytes(head+rest);
+  if(!dos)return ps;
+  const hd=u.slice(0,psStart),dh=new DataView(hd.buffer),delta=ps.length-psLen;
+  dh.setUint32(8,ps.length,true);
+  if(dh.getUint32(12,true)>psStart)dh.setUint32(12,dh.getUint32(12,true)+delta,true);
+  if(dh.getUint32(20,true)>psStart)dh.setUint32(20,dh.getUint32(20,true)+delta,true);
+  dh.setUint16(28,0xFFFF,true);
+  return cat([hd,ps,u.subarray(psStart+psLen)]);
+}
+
+async function jpegFromCanvas(it){
+  const img=await loadImg(it.url);
+  const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0);
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.95));
+  return blob.arrayBuffer();
+}
+async function buildRaster(it,m){
+  const f=it.raster;
+  const buf=await f.arrayBuffer();const u=new Uint8Array(buf);
+  const isJpg=u[0]===0xFF&&u[1]===0xD8;
+  const isPng=u[0]===0x89&&u[1]===0x50&&u[2]===0x4E&&u[3]===0x47;
+  const base=baseOf(f.name);
+  if(isJpg)return{name:base+(/\.jpe?g$/i.test(f.name)?f.name.match(/\.[^.]+$/)[0]:'.jpg'),data:embedJPEG(buf,m)};
+  if(isPng)return{name:base+'.png',data:embedPNG(buf,m)};
+  return{name:base+'.jpg',data:embedJPEG(await jpegFromCanvas(it),m)}; // other formats → JPEG
+}
+async function buildOutputs(it){
+  const m={title:it.title.trim(),desc:(it.desc||'').trim(),keywords:it.keywords};
+  const outs=[];
+  if(it.raster)outs.push(await buildRaster(it,m));
+  if(it.eps)outs.push({name:it.eps.name,data:embedEPS(await it.eps.arrayBuffer(),m)});
+  if(it.psd)outs.push({name:it.psd.name,data:embedPSD(await it.psd.arrayBuffer(),m)});
+  return outs;
+}
+function saveBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+async function downloadOne(it){
+  try{for(const o of await buildOutputs(it)){saveBlob(new Blob([o.data]),o.name);await sleep(500)}}catch(e){alert('Embed failed: '+e.message)}
+}
+$('zipBtn').onclick=async()=>{
+  const ready=items.filter(i=>i.status==='done');
+  if(!ready.length)return alert('No finished images yet.');
+  if(typeof JSZip==='undefined')return alert('JSZip could not load (check internet).');
+  const z=new JSZip(),used=new Set();
+  for(const it of ready){
+    try{for(const o of await buildOutputs(it)){let n=o.name,k=1;while(used.has(n))n=o.name.replace(/(\.[^.]+)$/,`_${k++}$1`);used.add(n);z.file(n,o.data)}}catch(e){console.error(e)}
+  }
+  saveBlob(await z.generateAsync({type:'blob',compression:'STORE'}),'metadata_images.zip');
+};
+
+/* ---------- CSV ---------- */
+const csvq=(s,sep)=>{s=String(s);return /["\n]/.test(s)||s.includes(sep)?'"'+s.replace(/"/g,'""')+'"':s};
+$('csvBtn').onclick=()=>{
+  const ready=items.filter(i=>i.status==='done');
+  if(!ready.length)return alert('No finished images yet.');
+  const pl=$('platform').value;let head,rows,sep=',';
+  if(pl==='adobe'){head=['Filename','Title','Keywords','Category','Releases'];rows=ready.map(i=>[uploadName(i),i.title,i.keywords.join(', '),'',''])}
+  else if(pl==='shutterstock'){head=['Filename','Description','Keywords','Categories','Editorial','Mature content','illustration'];rows=ready.map(i=>[uploadName(i),i.desc||i.title,i.keywords.join(', '),'','no','no',''])}
+  else if(pl==='freepik'){sep=';';head=['File name','Title','Keywords'];rows=ready.map(i=>[uploadName(i),i.title,i.keywords.join(',')])}
+  else{head=['Filename','Title','Description','Keywords'];rows=ready.map(i=>[uploadName(i),i.title,i.desc||i.title,i.keywords.join(', ')])}
+  const csv='\uFEFF'+[head,...rows].map(r=>r.map(c=>csvq(c,sep)).join(sep)).join('\r\n');
+  saveBlob(new Blob([csv],{type:'text/csv;charset=utf-8'}),PLATFORMS[pl].name.replace(/\s/g,'_')+'_metadata.csv');
+};
+
+loadSettings();
+</script>
+</body>
+</html>
